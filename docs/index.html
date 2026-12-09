@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nano Banana 3 — 3D 场景重建展厅 & SOTA 深度/法线评测</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js",
+      "three/addons/": "./vendor/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div class="brand-title">Nano Banana 3 · 3D 场景重建 & SOTA 几何评测</div>
+      <span class="brand-sub" id="top-badge">9 Public 3D Scenes · 30 GT Video Frames</span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="3d">3D 自由探索展厅</button>
+      <button class="nav-tab" data-tab="bench">实景 SOTA 对比 (9 公开场景)</button>
+      <button class="nav-tab" data-tab="gtvideo">真实真值视频评测 (DexYCB/TUM)</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span><span class="kbd">左键</span> 旋转</span>
+      <span><span class="kbd">右键</span> 平移</span>
+      <span><span class="kbd">滚轮</span> 缩放</span>
+      <span><span class="kbd">WASD/QE</span> 漫游</span>
+      <span><span class="kbd">1-4</span> 切换模型</span>
+      <span><span class="kbd">R</span> 复位</span>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: 3D SCENE EXPLORER ==================== -->
+  <main id="view-3d" class="view active">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="cat-pills" id="cat-pills">
+          <button class="cat-pill active" data-cat="all">全部 (9)</button>
+          <button class="cat-pill" data-cat="indoor">室内建筑 (6)</button>
+          <button class="cat-pill" data-cat="outdoor">室外校园 (3)</button>
+        </div>
+      </div>
+      <div class="scene-list" id="scene-list"></div>
+    </aside>
+
+    <section class="stage-wrap">
+      <div id="canvas-container"></div>
+
+      <div class="stage-hud-top">
+        <div class="hud-pill-group">
+          <div class="quick-source-bar" id="depth-source-bar" title="实时切换3D几何所用的深度源 (快捷键 1-4)">
+            <button class="src-btn nb active" data-src="nb3">1 · Nano Banana 3</button>
+            <button class="src-btn" data-src="moge2">2 · MoGe-2 (SOTA)</button>
+            <button class="src-btn" data-src="depthpro">3 · Depth Pro</button>
+            <button class="src-btn" data-src="da3">4 · Depth Anything 3</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-hud-bottom">
+        <div class="hud-card probe-readout" id="probe-readout">
+          <div class="probe-item"><span>场景</span><strong id="hud-scene-name">—</strong></div>
+          <div class="probe-item"><span>深度(m)</span><strong id="hud-depth">—</strong></div>
+          <div class="probe-item"><span>法线</span><strong id="hud-normal">—</strong></div>
+          <div class="probe-item"><span>语义色</span><strong id="hud-seg">点击3D物体高亮</strong></div>
+        </div>
+
+        <div class="hud-card cam-presets">
+          <button class="preset-btn active" data-cam="orig">原视角 (R)</button>
+          <button class="preset-btn" data-cam="left">左侧 35°</button>
+          <button class="preset-btn" data-cam="right">右侧 35°</button>
+          <button class="preset-btn" data-cam="top">俯视</button>
+          <button class="preset-btn" data-cam="side">侧剖面</button>
+          <button class="preset-btn" data-cam="sway" id="btn-sway">自动视差 (Space)</button>
+        </div>
+      </div>
+
+      <div class="loading-overlay show" id="loading-overlay">
+        <div class="spinner"></div>
+        <div style="font-size:12.5px;color:var(--text-muted);" id="loading-text">正在加载 3D 场景...</div>
+      </div>
+
+      <!-- Right Floating Inspector -->
+      <aside class="inspector">
+        <div class="inspector-scroll">
+          <div>
+            <div class="sec-title">渲染图层 (3D Shading)</div>
+            <div class="seg-grid" id="shader-modes">
+              <button class="seg-btn active" data-mode="relight">照片 + 3D法线重打光</button>
+              <button class="seg-btn" data-mode="rgb">纯净照片 RGB</button>
+              <button class="seg-btn" data-mode="normal">表面法线 (3D)</button>
+              <button class="seg-btn" data-mode="clay">白模粘土 (几何检验)</button>
+              <button class="seg-btn" data-mode="depth">深度热图 (Turbo)</button>
+              <button class="seg-btn" data-mode="seg">语义分割 (点击隔离)</button>
+              <button class="seg-btn" data-mode="err_depth">深度误差热图</button>
+              <button class="seg-btn" data-mode="err_normal">法线角度误差</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-title">法线贴图来源 (Normal Source)</div>
+            <div class="seg-grid" id="normal-sources">
+              <button class="seg-btn active" data-nsrc="nb3">Nano Banana 3</button>
+              <button class="seg-btn" data-nsrc="moge2">MoGe-2 (SOTA)</button>
+              <button class="seg-btn" data-nsrc="marigold">Marigold v1.1</button>
+              <button class="seg-btn" data-nsrc="dsine">DSINE</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-title">几何形态 & 参数</div>
+            <div class="seg-grid" id="geom-modes" style="margin-bottom:10px;">
+              <button class="seg-btn active" data-geom="mesh">3D 表面网格</button>
+              <button class="seg-btn" data-geom="points">3D 点云 (Splat)</button>
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>深度拉伸强度</span><span class="ctrl-val" id="val-relief">1.00×</span></div>
+              <input type="range" id="sl-relief" min="0.2" max="2.0" step="0.05" value="1.0" />
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>前景断层剔除 (防拉丝)</span><span class="ctrl-val" id="val-edgecut">0.08</span></div>
+              <input type="range" id="sl-edgecut" min="0.03" max="0.60" step="0.01" value="0.08" />
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>网格/点云密度</span><span class="ctrl-val" id="val-density">360px</span></div>
+              <input type="range" id="sl-density" min="180" max="540" step="60" value="360" />
+            </div>
+
+            <div class="ctrl-row" id="row-ptsize" style="display:none;">
+              <div class="ctrl-label"><span>点云大小</span><span class="ctrl-val" id="val-ptsize">3.2</span></div>
+              <input type="range" id="sl-ptsize" min="1.2" max="7.0" step="0.2" value="3.2" />
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>虚拟主光方向 (Relight)</span><span class="ctrl-val" id="val-light">40°</span></div>
+              <input type="range" id="sl-light" min="-180" max="180" step="2" value="40" />
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>重打光强度</span><span class="ctrl-val" id="val-lightint">0.75</span></div>
+              <input type="range" id="sl-lightint" min="0.0" max="1.5" step="0.05" value="0.75" />
+            </div>
+
+            <label class="toggle-row">
+              <span>显示原始相机视锥 (Frustum)</span>
+              <input type="checkbox" id="chk-frustum" checked />
+            </label>
+            <label class="toggle-row">
+              <span>显示语义高亮蒙版 (双击取消)</span>
+              <input type="checkbox" id="chk-seg-iso" />
+            </label>
+            <label class="toggle-row">
+              <span>NB3 面板偏移对齐校正</span>
+              <input type="checkbox" id="chk-align" checked />
+            </label>
+          </div>
+
+          <div>
+            <div class="sec-title">当前场景量化速览 (NB3 vs SOTA)</div>
+            <div class="metrics-mini" id="inspector-metrics"></div>
+          </div>
+
+          <div>
+            <div class="sec-title">NB3 四联信息图预览 <span style="font-weight:400;color:var(--text-dim);">点击切换图层</span></div>
+            <div class="quad-mini" id="quad-mini"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ==================== TAB 2: BENCHMARK DASHBOARD ==================== -->
+  <main id="view-bench" class="view">
+    <div class="bench-container">
+      <section class="hero-verdict" id="hero-verdict">
+        <h1>Nano Banana 3 vs 开源 SOTA 深度/法线模型综合评测</h1>
+        <p id="verdict-summary">正在加载量化评测结果...</p>
+      </section>
+
+      <section class="kpi-grid" id="kpi-grid"></section>
+
+      <section class="panel-card">
+        <h2>
+          <span>交互式 2D 像素对比器 (同色阶同步对比 + 滑动卷帘)</span>
+          <div class="compare-controls" style="margin-bottom:0;">
+            <select class="styled-select" id="bench-scene-select"></select>
+            <select class="styled-select" id="bench-modality-select">
+              <option value="depth">深度图对比 (统一视差色阶)</option>
+              <option value="normal">法线图对比 (统一 OpenGL 坐标系)</option>
+            </select>
+            <select class="styled-select" id="bench-wipe-right">
+              <option value="moge2">卷帘右侧: MoGe-2 (SOTA)</option>
+              <option value="depthpro">卷帘右侧: Apple Depth Pro</option>
+              <option value="da3">卷帘右侧: Depth Anything 3</option>
+              <option value="marigold">卷帘右侧: Marigold Normals v1.1</option>
+              <option value="dsine">卷帘右侧: DSINE</option>
+            </select>
+          </div>
+        </h2>
+
+        <div class="wipe-box" id="wipe-box">
+          <img id="wipe-img-right" alt="SOTA" />
+          <div class="wipe-overlay" id="wipe-overlay">
+            <img id="wipe-img-left" alt="Nano Banana 3" />
+          </div>
+          <div class="wipe-tag left" id="wipe-tag-left">Nano Banana 3</div>
+          <div class="wipe-tag right" id="wipe-tag-right">MoGe-2 (SOTA)</div>
+        </div>
+
+        <div class="compare-grid" id="compare-grid" style="margin-top:14px;"></div>
+      </section>
+
+      <section class="panel-card">
+        <h2>全局量化图表 (分布对比 · 物理一致性 · 像素偏移与畸变)</h2>
+        <div class="charts-row" id="charts-row"></div>
+      </section>
+
+      <section class="panel-card">
+        <h2>公开场景逐图完整评测表 (9 公开建筑/校园场景 · NB3 vs SOTA 共识)</h2>
+        <div class="table-wrap">
+          <table class="bench-table" id="bench-table">
+            <thead>
+              <tr>
+                <th>场景</th>
+                <th>类别</th>
+                <th>Depth Spearman ρ</th>
+                <th>Depth AbsRel ↓</th>
+                <th>Depth δ1 ↑</th>
+                <th>Normal Mean° ↓</th>
+                <th>Normal &lt;22.5° ↑</th>
+                <th>深度-法线自洽° ↓</th>
+                <th>‖n‖-1 偏离 ↓</th>
+                <th>面板偏移 px</th>
+                <th>原图拉伸 sx/sy</th>
+              </tr>
+            </thead>
+            <tbody id="bench-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== TAB 3: REAL SENSOR-GT VIDEO BENCHMARK ==================== -->
+  <main id="view-gtvideo" class="view">
+    <div class="bench-container">
+      <section class="hero-verdict">
+        <h1>真实硬件深度传感器真值视频评测 · 单帧 vs 10 帧参考消融</h1>
+        <p id="gt-verdict-summary">
+          基于 3 条真实 RGB-D 视频序列（<strong>DexYCB Subject 03 &amp; 07</strong> RealSense D415 毫米级真值 + 逐像素手/物掩码、<strong>TUM RGB-D freiburg1_desk</strong> Kinect v1 移动环拍真值，共 30 帧），严格对比 <strong>Nano Banana 3 三种参考配置（Single 1f / MultiRef 10f / MultiRef+Frame0 锚点）</strong> 与 <strong>5 组专业单帧/多视图 SOTA 模型</strong>（MoGe-2、Apple Depth Pro、DA3 Mono-L、DA3-L v1.1 Single &amp; 10f Multi-View）。
+        </p>
+      </section>
+
+      <section class="kpi-grid" id="gt-kpi-grid"></section>
+
+      <section class="panel-card">
+        <h2>
+          <span>8 组模型真实传感器真值量化总表</span>
+          <div class="compare-controls" style="margin-bottom:0;">
+            <select class="styled-select" id="gt-seq-select">
+              <option value="overall">全基准综合平均 (3 序列 · 30 帧)</option>
+              <option value="tum_desk">TUM freiburg1_desk (Kinect v1 · 手持移动环拍)</option>
+              <option value="dexycb_s03">DexYCB Subject 03 (RealSense D415 · 抓盒举升)</option>
+              <option value="dexycb_s07">DexYCB Subject 07 (RealSense D415 · 伸手抓罐)</option>
+            </select>
+          </div>
+        </h2>
+        <div class="table-wrap">
+          <table class="bench-table" id="gt-bench-table">
+            <thead>
+              <tr>
+                <th>模型 / 配置</th>
+                <th>PF AbsRel ↓</th>
+                <th>PF MedRel ↓</th>
+                <th>γ-AbsRel ↓</th>
+                <th>PF ρ ↑</th>
+                <th>Global AbsRel ↓</th>
+                <th>Global δ1 ↑</th>
+                <th>OPW 闪烁 ↓</th>
+                <th>Scale CV ↓</th>
+                <th>静态背景抖动 ↓</th>
+                <th>手+物 AbsRel ↓</th>
+                <th>Edge F1 ↑</th>
+                <th>偏移 px ↓</th>
+              </tr>
+            </thead>
+            <tbody id="gt-bench-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <h2>可视化对比图谱（真值榜单 · 10 帧参考受控消融 · 手物前景与尺度稳定 · 同色阶渲染）</h2>
+        <div class="charts-row" style="grid-template-columns:1fr;">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">图 1 · 全部 8 组模型真实传感器真值排行榜（DexYCB RealSense D415 vs TUM Desk Kinect v1）</div>
+            <img class="chart-img" src="./assets/charts/gt_chart1_accuracy_leaderboard.png" alt="GT Leaderboard" />
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">图 2 · 10 帧视频参考图受控消融（NB3 Single → MultiRef-10 → MultiRef+Anchor vs DA3 v1.1 Single → 10f MultiView）</div>
+            <img class="chart-img" src="./assets/charts/gt_chart2_single_vs_multiref10.png" alt="10-Frame Ablation" />
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">图 3 · DexYCB s03 手部/物体/背景分层误差 与 10 帧跨帧深度尺度稳定性轨迹</div>
+            <img class="chart-img" src="./assets/charts/gt_chart3_hoi_foreground_and_scale.png" alt="HOI Foreground & Scale" />
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">图 4 · 3 条序列第 05 帧同色阶（Turbo Disparity）并排视觉对比（RealSense D415 / Kinect v1 真值 vs 全部模型）</div>
+            <img class="chart-img" src="./assets/charts/gt_chart4_visual_strip.png" alt="Visual Strip" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
