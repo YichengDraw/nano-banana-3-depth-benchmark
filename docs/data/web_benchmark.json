@@ -1,0 +1,1208 @@
+{
+  "summary": {
+    "verdict_html": "在 14 张严格匹配原始长宽比 (3:4 / 4:3) 的真实场景评测中（手物交互 5 张、室内建筑 6 张、室外校园 3 张），Nano Banana 3 深度单调相关性 <strong>Spearman ρ = 0.888</strong>（开源 SOTA 间共识 MoGe-2↔DepthPro = <strong>0.950</strong>，略低于开源 SOTA 共识），仿射对齐后 <strong>AbsRel = 0.189</strong>（SOTA 间仅 <strong>0.097</strong>）；表面法线相机系均值误差 <strong>20.4°</strong>（SOTA 间共识 MoGe-2↔Marigold = <strong>14.6°</strong>，与开源 SOTA 存在一定差距），经最优 SO(3) 旋转对齐后为 <strong>16.9°</strong>（平均坐标系偏转 <strong>11.4°</strong>）；无真值物理检验显示 NB3 深度与法线的 3D 几何自洽误差为 <strong>40.5°</strong>（MoGe-2 为 <strong>15.7°</strong>），且原图重绘存在平均 <strong>7.7px</strong> 像素漂移与面板间位移。<br/><span style='color:var(--text-dim);font-size:12px;'>注：公开展示库隐藏了 5 张个人桌面近景操作实拍原图（聚合统计仍保留完整 14 场景评测结果）；公开的真实手物操作（HOI）深度评测请切换至第 3 标签页查看 <strong>DexYCB（RealSense D415 真值）</strong>与 <strong>TUM RGB-D</strong> 完整结果。</span>",
+    "kpis": [
+      {
+        "label": "Depth Spearman ρ (对齐后)",
+        "value": "0.888",
+        "color": "#fb923c",
+        "sub": "开源 SOTA 共识 (MoGe-2↔DepthPro): 0.950 | DA3: 0.877"
+      },
+      {
+        "label": "Depth AbsRel (仿射对齐 ↓)",
+        "value": "0.189",
+        "color": "#f87171",
+        "sub": "未校偏移: 0.191 | SOTA 间共识: 0.097"
+      },
+      {
+        "label": "Normal 均角误差 (相机系 ↓)",
+        "value": "20.4°",
+        "color": "#f87171",
+        "sub": "SO(3)旋转校正后: 16.9° (偏转 11.4°) | SOTA间: 14.6°"
+      },
+      {
+        "label": "深度-法线 3D 自洽误差 ↓",
+        "value": "40.5°",
+        "color": "#fbbf24",
+        "sub": "无真值物理定律检验 | MoGe-2 自洽误差仅 15.7°"
+      },
+      {
+        "label": "深度编码线性度 (1/Z R²)",
+        "value": "0.680",
+        "color": "#38bdf8",
+        "sub": "Gamma 校正 (γ≈3.63) R²=0.810 vs 线性深度 0.782"
+      },
+      {
+        "label": "原图重绘中位像素漂移",
+        "value": "7.7 px",
+        "color": "#a78bfa",
+        "sub": "单位法向量误差 ||n||-1 = 0.068 | 面板间最大漂移 24px"
+      }
+    ],
+    "stats": {
+      "n_scenes": 14,
+      "overall": {
+        "nb3_depth_spearman": 0.8879,
+        "nb3_depth_spearman_raw": 0.8804,
+        "nb3_depth_absrel": 0.1893,
+        "nb3_depth_absrel_gamma": 0.1135,
+        "nb3_depth_delta1_gamma": 0.8599,
+        "nb3_depth_absrel_raw": 0.1911,
+        "nb3_depth_delta1": 0.7424,
+        "sota_moge_dp_spearman": 0.9503,
+        "sota_moge_dp_absrel": 0.0969,
+        "sota_moge_da3_spearman": 0.8767,
+        "sota_moge_da3_absrel": 0.5651,
+        "nb3_normal_mean_deg": 20.42,
+        "nb3_normal_mean_deg_raw": 20.86,
+        "nb3_normal_acc225": 0.7301,
+        "nb3_normal_so3_mean_deg": 16.94,
+        "nb3_normal_so3_rot_deg": 11.36,
+        "sota_moge_marigold_deg": 14.55,
+        "sota_moge_dsine_deg": 15.47,
+        "sota_marigold_dsine_deg": 14.2,
+        "nb3_self_consistency_deg": 40.48,
+        "nb3_self_consistency_so3_deg": 38.63,
+        "nb3_self_micro_deg": 56.11,
+        "moge2_self_consistency_deg": 15.67,
+        "moge2_self_micro_deg": 13.79,
+        "dp_marigold_self_deg": 27.62,
+        "edge_f1_nb3": 0.573,
+        "edge_f1_moge2": 0.4178,
+        "edge_f1_depthpro": 0.4478,
+        "edge_f1_da3": 0.3593,
+        "unit_err_mean": 0.0681,
+        "raw_median_pixel_disp": 7.72,
+        "raw_vs_nb_moge_rho": 0.9673,
+        "raw_vs_nb_moge_norm_deg": 8.68
+      },
+      "by_category": {
+        "hoi": {
+          "depth_spearman": 0.9837,
+          "depth_absrel": 0.091,
+          "depth_delta1": 0.9366,
+          "sota_spearman": 0.9389,
+          "sota_absrel": 0.1267,
+          "normal_mean_deg": 15.52,
+          "normal_so3_deg": 9.35,
+          "normal_rot_deg": 10.73,
+          "sota_normal_deg": 9.86,
+          "nb_self_deg": 34.5,
+          "moge_self_deg": 7.94
+        },
+        "indoor": {
+          "depth_spearman": 0.9524,
+          "depth_absrel": 0.2563,
+          "depth_delta1": 0.6278,
+          "sota_spearman": 0.9969,
+          "sota_absrel": 0.0378,
+          "normal_mean_deg": 20.5,
+          "normal_so3_deg": 18.12,
+          "normal_rot_deg": 13.1,
+          "sota_normal_deg": 9.94,
+          "nb_self_deg": 37.22,
+          "moge_self_deg": 14.26
+        },
+        "outdoor": {
+          "depth_spearman": 0.599,
+          "depth_absrel": 0.2193,
+          "depth_delta1": 0.648,
+          "sota_spearman": 0.8764,
+          "sota_absrel": 0.1653,
+          "normal_mean_deg": 28.43,
+          "normal_so3_deg": 27.24,
+          "normal_rot_deg": 8.93,
+          "sota_normal_deg": 31.59,
+          "nb_self_deg": 56.97,
+          "moge_self_deg": 31.37
+        }
+      },
+      "curve_fit_r2": {
+        "disp_linear": 0.6801,
+        "depth_linear": 0.7816,
+        "log_depth": 0.785,
+        "disp_gamma": 0.8103,
+        "best_gamma": 3.6256
+      },
+      "pairwise_depth_spearman": {
+        "nb3_raw": {
+          "nb3_raw": 1.0,
+          "nb3_aligned": 0.9752,
+          "moge2": 0.8704,
+          "depthpro": 0.8899,
+          "da3_mono": 0.9323
+        },
+        "nb3_aligned": {
+          "nb3_raw": 0.9752,
+          "nb3_aligned": 1.0,
+          "moge2": 0.8779,
+          "depthpro": 0.8975,
+          "da3_mono": 0.9434
+        },
+        "moge2": {
+          "nb3_raw": 0.8704,
+          "nb3_aligned": 0.878,
+          "moge2": 1.0,
+          "depthpro": 0.9503,
+          "da3_mono": 0.9343
+        },
+        "depthpro": {
+          "nb3_raw": 0.89,
+          "nb3_aligned": 0.8976,
+          "moge2": 0.9503,
+          "depthpro": 1.0,
+          "da3_mono": 0.9406
+        },
+        "da3_mono": {
+          "nb3_raw": 0.9298,
+          "nb3_aligned": 0.9406,
+          "moge2": 0.9341,
+          "depthpro": 0.9411,
+          "da3_mono": 1.0
+        }
+      },
+      "pairwise_depth_absrel": {
+        "nb3_raw": {
+          "nb3_raw": 0.0,
+          "nb3_aligned": 0.0334,
+          "moge2": 0.2085,
+          "depthpro": 0.1998,
+          "da3_mono": 0.4189
+        },
+        "nb3_aligned": {
+          "nb3_raw": 0.0382,
+          "nb3_aligned": 0.0,
+          "moge2": 0.2074,
+          "depthpro": 0.1981,
+          "da3_mono": 0.4153
+        },
+        "moge2": {
+          "nb3_raw": 0.1412,
+          "nb3_aligned": 0.1365,
+          "moge2": 0.0,
+          "depthpro": 0.0667,
+          "da3_mono": 0.367
+        },
+        "depthpro": {
+          "nb3_raw": 0.155,
+          "nb3_aligned": 0.1497,
+          "moge2": 0.0886,
+          "depthpro": 0.0,
+          "da3_mono": 0.2381
+        },
+        "da3_mono": {
+          "nb3_raw": 0.1838,
+          "nb3_aligned": 0.1804,
+          "moge2": 0.1352,
+          "depthpro": 0.0932,
+          "da3_mono": 0.0
+        }
+      },
+      "pairwise_normal_deg": {
+        "nb3_raw": {
+          "nb3_raw": 0.0,
+          "nb3_aligned": 6.41,
+          "nb3_so3": 13.3,
+          "moge2": 23.05,
+          "marigold": 20.96,
+          "dsine": 22.89
+        },
+        "nb3_aligned": {
+          "nb3_raw": 6.41,
+          "nb3_aligned": 0.0,
+          "nb3_so3": 9.05,
+          "moge2": 22.57,
+          "marigold": 20.57,
+          "dsine": 22.49
+        },
+        "nb3_so3": {
+          "nb3_raw": 13.3,
+          "nb3_aligned": 9.05,
+          "nb3_so3": 0.0,
+          "moge2": 18.65,
+          "marigold": 17.84,
+          "dsine": 20.2
+        },
+        "moge2": {
+          "nb3_raw": 23.05,
+          "nb3_aligned": 22.57,
+          "nb3_so3": 18.65,
+          "moge2": 0.0,
+          "marigold": 14.55,
+          "dsine": 15.47
+        },
+        "marigold": {
+          "nb3_raw": 20.96,
+          "nb3_aligned": 20.57,
+          "nb3_so3": 17.84,
+          "moge2": 14.55,
+          "marigold": 0.0,
+          "dsine": 14.2
+        },
+        "dsine": {
+          "nb3_raw": 22.89,
+          "nb3_aligned": 22.49,
+          "nb3_so3": 20.2,
+          "moge2": 15.47,
+          "marigold": 14.2,
+          "dsine": 0.0
+        }
+      },
+      "eval_8k_rows": [
+        {
+          "id": "224",
+          "depth_spearman_8k": 0.9455,
+          "depth_absrel_8k": 0.2757,
+          "normal_mean_deg_8k": 24.41,
+          "unit_err_8k": 0.1765,
+          "delta_spearman": 0.0028,
+          "delta_normal_deg": -1.35
+        },
+        {
+          "id": "226",
+          "depth_spearman_8k": 0.9758,
+          "depth_absrel_8k": 0.2019,
+          "normal_mean_deg_8k": 10.26,
+          "unit_err_8k": 0.0352,
+          "delta_spearman": 0.0001,
+          "delta_normal_deg": 0.29
+        },
+        {
+          "id": "228",
+          "depth_spearman_8k": 0.9316,
+          "depth_absrel_8k": 0.4607,
+          "normal_mean_deg_8k": 22.34,
+          "unit_err_8k": 0.0484,
+          "delta_spearman": -0.0001,
+          "delta_normal_deg": 0.42
+        },
+        {
+          "id": "230",
+          "depth_spearman_8k": 0.8351,
+          "depth_absrel_8k": 0.2616,
+          "normal_mean_deg_8k": 19.3,
+          "unit_err_8k": 0.0377,
+          "delta_spearman": 0.0001,
+          "delta_normal_deg": 0.71
+        },
+        {
+          "id": "231",
+          "depth_spearman_8k": 0.9945,
+          "depth_absrel_8k": 0.0811,
+          "normal_mean_deg_8k": 18.29,
+          "unit_err_8k": 0.0346,
+          "delta_spearman": 0.0001,
+          "delta_normal_deg": 0.03
+        },
+        {
+          "id": "232",
+          "depth_spearman_8k": 0.9838,
+          "depth_absrel_8k": 0.0646,
+          "normal_mean_deg_8k": 17.86,
+          "unit_err_8k": 0.0415,
+          "delta_spearman": 0.0001,
+          "delta_normal_deg": -0.07
+        }
+      ],
+      "conventions": {
+        "nb3": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "moge2": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1.0,
+            -1.0,
+            -1.0
+          ]
+        ],
+        "marigold": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "dsine": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1.0,
+            1.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "charts": [
+      {
+        "title": "图 1 · 深度估计单调性、AbsRel 误差与像素编码曲线拟合",
+        "file": "chart1_depth_benchmark.png"
+      },
+      {
+        "title": "图 2 · 表面法线误差（相机系 vs SO(3) 对齐）与模型两两一致性矩阵",
+        "file": "chart2_normal_benchmark.png"
+      },
+      {
+        "title": "图 3 · 无真值物理自洽性、像素偏移漂移与边界锐利度 (Edge F1)",
+        "file": "chart3_physics_and_drift.png"
+      },
+      {
+        "title": "图 4 · 手物 / 室内 / 室外代表场景全模型视觉同色阶对比",
+        "file": "chart4_visual_gallery.png"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "222",
+      "title": "Window Overlook & Canopy",
+      "title_zh": "窗边俯瞰树冠与教学楼",
+      "category": "outdoor",
+      "has_8k": false,
+      "panel_w": 838,
+      "panel_h": 1130,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 63.33,
+      "median_depth_m": 0.899,
+      "depth_ranges": {
+        "nb3": [
+          0.423,
+          1.4614
+        ],
+        "moge2": [
+          0.2545,
+          2.4598
+        ],
+        "depthpro": [
+          0.2852,
+          1.3519
+        ],
+        "da3": [
+          0.2335,
+          1.4472
+        ]
+      },
+      "shifts": {
+        "depth": [
+          1,
+          -5
+        ],
+        "normal": [
+          2,
+          1
+        ],
+        "seg": [
+          -8,
+          14
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.7454,
+        "depth_spearman_raw": 0.7378,
+        "depth_absrel": 0.2665,
+        "depth_absrel_gamma": 0.2038,
+        "depth_delta1_gamma": 0.7806,
+        "depth_absrel_raw": 0.2697,
+        "depth_delta1": 0.5161,
+        "depth_delta2": 0.8835,
+        "depth_silog": 30.3,
+        "sota_moge_dp_spearman": 0.7693,
+        "sota_moge_dp_absrel": 0.3058,
+        "sota_moge_da3_spearman": 0.8545,
+        "sota_moge_da3_absrel": 0.2102,
+        "edge_f1_nb3": 0.6777,
+        "edge_f1_moge2": 0.2815,
+        "edge_f1_depthpro": 0.3679,
+        "edge_f1_da3": 0.2053,
+        "curve_r2_disp": 0.4438,
+        "curve_r2_depth": 0.6398,
+        "curve_r2_log": 0.5675,
+        "curve_r2_gamma": 0.4977,
+        "best_gamma": 2.58,
+        "normal_mean_deg": 28.34,
+        "normal_mean_deg_raw": 28.56,
+        "normal_median_deg": 26.91,
+        "normal_acc1125": 0.1335,
+        "normal_acc225": 0.3966,
+        "normal_acc30": 0.5997,
+        "normal_so3_mean_deg": 27.38,
+        "normal_so3_rot_deg": 4.61,
+        "sota_moge_marigold_deg": 28.9,
+        "sota_moge_dsine_deg": 24.2,
+        "sota_marigold_dsine_deg": 29.63,
+        "nb_depth_normal_self_deg": 46.5,
+        "nb_depth_normal_self_so3_deg": 46.02,
+        "nb_depth_normal_micro_deg": 59.96,
+        "moge2_depth_normal_self_deg": 29.87,
+        "moge2_depth_normal_micro_deg": 30.11,
+        "dp_marigold_self_deg": 43.12,
+        "unit_err_mean": 0.0968,
+        "raw_aspect_ratio_warp": 0.9973,
+        "raw_median_pixel_disp": 1.99,
+        "eval_8k": null
+      }
+    },
+    {
+      "id": "223",
+      "title": "Terrace Canopy & Bikes",
+      "title_zh": "连廊树冠与自行车区",
+      "category": "outdoor",
+      "has_8k": false,
+      "panel_w": 837,
+      "panel_h": 1123,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 36.4,
+      "median_depth_m": 3.21,
+      "depth_ranges": {
+        "nb3": [
+          0.115,
+          26.9929
+        ],
+        "moge2": [
+          1.95,
+          5.2667
+        ],
+        "depthpro": [
+          2.145,
+          4.8983
+        ],
+        "da3": [
+          0.0731,
+          17.5454
+        ]
+      },
+      "shifts": {
+        "depth": [
+          0,
+          -9
+        ],
+        "normal": [
+          1,
+          2
+        ],
+        "seg": [
+          2,
+          -8
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.1088,
+        "depth_spearman_raw": 0.118,
+        "depth_absrel": 0.1133,
+        "depth_absrel_gamma": 0.1092,
+        "depth_delta1_gamma": 0.9566,
+        "depth_absrel_raw": 0.1133,
+        "depth_delta1": 0.9319,
+        "depth_delta2": 1.0,
+        "depth_silog": 13.29,
+        "sota_moge_dp_spearman": 0.8922,
+        "sota_moge_dp_absrel": 0.0624,
+        "sota_moge_da3_spearman": -0.4022,
+        "sota_moge_da3_absrel": 5.7475,
+        "edge_f1_nb3": 0.5899,
+        "edge_f1_moge2": 0.23,
+        "edge_f1_depthpro": 0.5495,
+        "edge_f1_da3": 0.2189,
+        "curve_r2_disp": 0.0182,
+        "curve_r2_depth": 0.035,
+        "curve_r2_log": 0.026,
+        "curve_r2_gamma": 0.0786,
+        "best_gamma": 4.5,
+        "normal_mean_deg": 31.2,
+        "normal_mean_deg_raw": 31.35,
+        "normal_median_deg": 27.51,
+        "normal_acc1125": 0.1012,
+        "normal_acc225": 0.386,
+        "normal_acc30": 0.555,
+        "normal_so3_mean_deg": 29.25,
+        "normal_so3_rot_deg": 11.52,
+        "sota_moge_marigold_deg": 42.59,
+        "sota_moge_dsine_deg": 39.84,
+        "sota_marigold_dsine_deg": 23.64,
+        "nb_depth_normal_self_deg": 53.91,
+        "nb_depth_normal_self_so3_deg": 54.05,
+        "nb_depth_normal_micro_deg": 58.4,
+        "moge2_depth_normal_self_deg": 24.8,
+        "moge2_depth_normal_micro_deg": 25.78,
+        "dp_marigold_self_deg": 53.17,
+        "unit_err_mean": 0.1448,
+        "raw_aspect_ratio_warp": 0.9994,
+        "raw_median_pixel_disp": 7.05,
+        "eval_8k": null
+      }
+    },
+    {
+      "id": "224",
+      "title": "Campus Trees & Plaza",
+      "title_zh": "校园绿植与教学楼",
+      "category": "outdoor",
+      "has_8k": true,
+      "panel_w": 838,
+      "panel_h": 1131,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 31.23,
+      "median_depth_m": 13.042,
+      "depth_ranges": {
+        "nb3": [
+          4.87,
+          73.8995
+        ],
+        "moge2": [
+          5.0802,
+          71.233
+        ],
+        "depthpro": [
+          4.8275,
+          48.0346
+        ],
+        "da3": [
+          4.2978,
+          45.3096
+        ]
+      },
+      "shifts": {
+        "depth": [
+          1,
+          -4
+        ],
+        "normal": [
+          2,
+          -1
+        ],
+        "seg": [
+          2,
+          -6
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.9427,
+        "depth_spearman_raw": 0.9336,
+        "depth_absrel": 0.2782,
+        "depth_absrel_gamma": 0.2447,
+        "depth_delta1_gamma": 0.5339,
+        "depth_absrel_raw": 0.2872,
+        "depth_delta1": 0.4961,
+        "depth_delta2": 0.7181,
+        "depth_silog": 35.4,
+        "sota_moge_dp_spearman": 0.9677,
+        "sota_moge_dp_absrel": 0.1276,
+        "sota_moge_da3_spearman": 0.9868,
+        "sota_moge_da3_absrel": 0.1551,
+        "edge_f1_nb3": 0.5671,
+        "edge_f1_moge2": 0.4923,
+        "edge_f1_depthpro": 0.4287,
+        "edge_f1_da3": 0.4162,
+        "curve_r2_disp": 0.8298,
+        "curve_r2_depth": 0.8507,
+        "curve_r2_log": 0.851,
+        "curve_r2_gamma": 0.8553,
+        "best_gamma": 1.74,
+        "normal_mean_deg": 25.76,
+        "normal_mean_deg_raw": 26.71,
+        "normal_median_deg": 21.22,
+        "normal_acc1125": 0.1872,
+        "normal_acc225": 0.5361,
+        "normal_acc30": 0.6958,
+        "normal_so3_mean_deg": 25.08,
+        "normal_so3_rot_deg": 10.65,
+        "sota_moge_marigold_deg": 23.29,
+        "sota_moge_dsine_deg": 19.54,
+        "sota_marigold_dsine_deg": 19.45,
+        "nb_depth_normal_self_deg": 70.51,
+        "nb_depth_normal_self_so3_deg": 70.51,
+        "nb_depth_normal_micro_deg": 77.93,
+        "moge2_depth_normal_self_deg": 39.44,
+        "moge2_depth_normal_micro_deg": 36.6,
+        "dp_marigold_self_deg": 54.31,
+        "unit_err_mean": 0.1723,
+        "raw_aspect_ratio_warp": 0.9943,
+        "raw_median_pixel_disp": 11.07,
+        "eval_8k": {
+          "depth_spearman_8k": 0.9455,
+          "depth_absrel_8k": 0.2757,
+          "normal_mean_deg_8k": 24.41,
+          "unit_err_8k": 0.1765,
+          "delta_spearman": 0.0028,
+          "delta_normal_deg": -1.35
+        }
+      }
+    },
+    {
+      "id": "225",
+      "title": "Study Room Desks",
+      "title_zh": "自习室长桌与座椅",
+      "category": "indoor",
+      "has_8k": false,
+      "panel_w": 837,
+      "panel_h": 1128,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 56.52,
+      "median_depth_m": 2.615,
+      "depth_ranges": {
+        "nb3": [
+          0.995,
+          6.1639
+        ],
+        "moge2": [
+          0.8545,
+          9.7206
+        ],
+        "depthpro": [
+          0.8927,
+          9.7403
+        ],
+        "da3": [
+          0.633,
+          6.4329
+        ]
+      },
+      "shifts": {
+        "depth": [
+          0,
+          -11
+        ],
+        "normal": [
+          1,
+          9
+        ],
+        "seg": [
+          0,
+          -10
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.9859,
+        "depth_spearman_raw": 0.9785,
+        "depth_absrel": 0.1256,
+        "depth_absrel_gamma": 0.0707,
+        "depth_delta1_gamma": 0.9549,
+        "depth_absrel_raw": 0.1329,
+        "depth_delta1": 0.8878,
+        "depth_delta2": 0.9827,
+        "depth_silog": 16.31,
+        "sota_moge_dp_spearman": 0.9982,
+        "sota_moge_dp_absrel": 0.022,
+        "sota_moge_da3_spearman": 0.9982,
+        "sota_moge_da3_absrel": 0.108,
+        "edge_f1_nb3": 0.646,
+        "edge_f1_moge2": 0.4222,
+        "edge_f1_depthpro": 0.435,
+        "edge_f1_da3": 0.3957,
+        "curve_r2_disp": 0.8892,
+        "curve_r2_depth": 0.9325,
+        "curve_r2_log": 0.9702,
+        "curve_r2_gamma": 0.9659,
+        "best_gamma": 2.73,
+        "normal_mean_deg": 11.59,
+        "normal_mean_deg_raw": 13.66,
+        "normal_median_deg": 10.68,
+        "normal_acc1125": 0.6682,
+        "normal_acc225": 0.9164,
+        "normal_acc30": 0.9408,
+        "normal_so3_mean_deg": 8.97,
+        "normal_so3_rot_deg": 7.14,
+        "sota_moge_marigold_deg": 7.43,
+        "sota_moge_dsine_deg": 5.95,
+        "sota_marigold_dsine_deg": 6.32,
+        "nb_depth_normal_self_deg": 27.0,
+        "nb_depth_normal_self_so3_deg": 26.61,
+        "nb_depth_normal_micro_deg": 51.14,
+        "moge2_depth_normal_self_deg": 10.03,
+        "moge2_depth_normal_micro_deg": 6.75,
+        "dp_marigold_self_deg": 14.02,
+        "unit_err_mean": 0.0339,
+        "raw_aspect_ratio_warp": 1.0221,
+        "raw_median_pixel_disp": 11.48,
+        "eval_8k": null
+      }
+    },
+    {
+      "id": "226",
+      "title": "Open Study Cubicles",
+      "title_zh": "自习区笔记本与隔断",
+      "category": "indoor",
+      "has_8k": true,
+      "panel_w": 837,
+      "panel_h": 1128,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 57.76,
+      "median_depth_m": 3.182,
+      "depth_ranges": {
+        "nb3": [
+          0.9119,
+          6.8654
+        ],
+        "moge2": [
+          0.8043,
+          8.9755
+        ],
+        "depthpro": [
+          0.8404,
+          10.1403
+        ],
+        "da3": [
+          0.621,
+          5.986
+        ]
+      },
+      "shifts": {
+        "depth": [
+          -1,
+          -24
+        ],
+        "normal": [
+          2,
+          0
+        ],
+        "seg": [
+          2,
+          -24
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.9757,
+        "depth_spearman_raw": 0.9313,
+        "depth_absrel": 0.2024,
+        "depth_absrel_gamma": 0.0588,
+        "depth_delta1_gamma": 0.9589,
+        "depth_absrel_raw": 0.2035,
+        "depth_delta1": 0.6836,
+        "depth_delta2": 0.8919,
+        "depth_silog": 25.1,
+        "sota_moge_dp_spearman": 0.9953,
+        "sota_moge_dp_absrel": 0.0317,
+        "sota_moge_da3_spearman": 0.9963,
+        "sota_moge_da3_absrel": 0.1326,
+        "edge_f1_nb3": 0.5837,
+        "edge_f1_moge2": 0.4626,
+        "edge_f1_depthpro": 0.5521,
+        "edge_f1_da3": 0.3679,
+        "curve_r2_disp": 0.9315,
+        "curve_r2_depth": 0.9496,
+        "curve_r2_log": 0.9778,
+        "curve_r2_gamma": 0.9673,
+        "best_gamma": 2.14,
+        "normal_mean_deg": 9.97,
+        "normal_mean_deg_raw": 10.36,
+        "normal_median_deg": 5.28,
+        "normal_acc1125": 0.8061,
+        "normal_acc225": 0.8836,
+        "normal_acc30": 0.9168,
+        "normal_so3_mean_deg": 9.01,
+        "normal_so3_rot_deg": 3.43,
+        "sota_moge_marigold_deg": 10.85,
+        "sota_moge_dsine_deg": 9.44,
+        "sota_marigold_dsine_deg": 10.66,
+        "nb_depth_normal_self_deg": 32.44,
+        "nb_depth_normal_self_so3_deg": 32.32,
+        "nb_depth_normal_micro_deg": 54.36,
+        "moge2_depth_normal_self_deg": 12.87,
+        "moge2_depth_normal_micro_deg": 9.65,
+        "dp_marigold_self_deg": 18.36,
+        "unit_err_mean": 0.0434,
+        "raw_aspect_ratio_warp": 0.983,
+        "raw_median_pixel_disp": 11.94,
+        "eval_8k": {
+          "depth_spearman_8k": 0.9758,
+          "depth_absrel_8k": 0.2019,
+          "normal_mean_deg_8k": 10.26,
+          "unit_err_8k": 0.0352,
+          "delta_spearman": 0.0001,
+          "delta_normal_deg": 0.29
+        }
+      }
+    },
+    {
+      "id": "227",
+      "title": "Library Bookshelf Aisle",
+      "title_zh": "图书馆书架通道",
+      "category": "indoor",
+      "has_8k": false,
+      "panel_w": 836,
+      "panel_h": 1129,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 57.86,
+      "median_depth_m": 2.666,
+      "depth_ranges": {
+        "nb3": [
+          0.9326,
+          8.1483
+        ],
+        "moge2": [
+          0.8782,
+          24.5878
+        ],
+        "depthpro": [
+          0.8874,
+          23.1767
+        ],
+        "da3": [
+          0.7277,
+          6.5724
+        ]
+      },
+      "shifts": {
+        "depth": [
+          0,
+          -8
+        ],
+        "normal": [
+          1,
+          0
+        ],
+        "seg": [
+          1,
+          -6
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.9942,
+        "depth_spearman_raw": 0.9737,
+        "depth_absrel": 0.2569,
+        "depth_absrel_gamma": 0.0782,
+        "depth_delta1_gamma": 0.9448,
+        "depth_absrel_raw": 0.2589,
+        "depth_delta1": 0.8192,
+        "depth_delta2": 0.9051,
+        "depth_silog": 31.21,
+        "sota_moge_dp_spearman": 0.9978,
+        "sota_moge_dp_absrel": 0.0238,
+        "sota_moge_da3_spearman": 0.9967,
+        "sota_moge_da3_absrel": 0.2104,
+        "edge_f1_nb3": 0.6431,
+        "edge_f1_moge2": 0.4369,
+        "edge_f1_depthpro": 0.5151,
+        "edge_f1_da3": 0.32,
+        "curve_r2_disp": 0.8845,
+        "curve_r2_depth": 0.6957,
+        "curve_r2_log": 0.9746,
+        "curve_r2_gamma": 0.9795,
+        "best_gamma": 2.66,
+        "normal_mean_deg": 22.3,
+        "normal_mean_deg_raw": 22.57,
+        "normal_median_deg": 19.87,
+        "normal_acc1125": 0.1652,
+        "normal_acc225": 0.6105,
+        "normal_acc30": 0.8239,
+        "normal_so3_mean_deg": 16.99,
+        "normal_so3_rot_deg": 16.82,
+        "sota_moge_marigold_deg": 9.33,
+        "sota_moge_dsine_deg": 9.25,
+        "sota_marigold_dsine_deg": 9.63,
+        "nb_depth_normal_self_deg": 34.98,
+        "nb_depth_normal_self_so3_deg": 31.27,
+        "nb_depth_normal_micro_deg": 57.47,
+        "moge2_depth_normal_self_deg": 13.54,
+        "moge2_depth_normal_micro_deg": 10.45,
+        "dp_marigold_self_deg": 17.6,
+        "unit_err_mean": 0.0825,
+        "raw_aspect_ratio_warp": 0.999,
+        "raw_median_pixel_disp": 2.8,
+        "eval_8k": null
+      }
+    },
+    {
+      "id": "228",
+      "title": "Library Corridor",
+      "title_zh": "图书馆走廊与书架",
+      "category": "indoor",
+      "has_8k": true,
+      "panel_w": 861,
+      "panel_h": 1153,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 62.89,
+      "median_depth_m": 2.237,
+      "depth_ranges": {
+        "nb3": [
+          0.6096,
+          10.2582
+        ],
+        "moge2": [
+          0.4497,
+          13.8156
+        ],
+        "depthpro": [
+          0.4469,
+          11.0096
+        ],
+        "da3": [
+          0.3931,
+          4.6267
+        ]
+      },
+      "shifts": {
+        "depth": [
+          -1,
+          0
+        ],
+        "normal": [
+          -1,
+          0
+        ],
+        "seg": [
+          -1,
+          -12
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.9317,
+        "depth_spearman_raw": 0.9309,
+        "depth_absrel": 0.46,
+        "depth_absrel_gamma": 0.2904,
+        "depth_delta1_gamma": 0.4059,
+        "depth_absrel_raw": 0.4608,
+        "depth_delta1": 0.1668,
+        "depth_delta2": 0.4636,
+        "depth_silog": 47.24,
+        "sota_moge_dp_spearman": 0.9991,
+        "sota_moge_dp_absrel": 0.0405,
+        "sota_moge_da3_spearman": 0.9989,
+        "sota_moge_da3_absrel": 0.2977,
+        "edge_f1_nb3": 0.4282,
+        "edge_f1_moge2": 0.1317,
+        "edge_f1_depthpro": 0.2247,
+        "edge_f1_da3": 0.0618,
+        "curve_r2_disp": 0.5282,
+        "curve_r2_depth": 0.9339,
+        "curve_r2_log": 0.8345,
+        "curve_r2_gamma": 0.6304,
+        "best_gamma": 3.53,
+        "normal_mean_deg": 21.92,
+        "normal_mean_deg_raw": 22.01,
+        "normal_median_deg": 16.52,
+        "normal_acc1125": 0.1353,
+        "normal_acc225": 0.7343,
+        "normal_acc30": 0.7979,
+        "normal_so3_mean_deg": 19.94,
+        "normal_so3_rot_deg": 16.26,
+        "sota_moge_marigold_deg": 6.85,
+        "sota_moge_dsine_deg": 7.22,
+        "sota_marigold_dsine_deg": 9.88,
+        "nb_depth_normal_self_deg": 46.29,
+        "nb_depth_normal_self_so3_deg": 43.92,
+        "nb_depth_normal_micro_deg": 61.69,
+        "moge2_depth_normal_self_deg": 9.87,
+        "moge2_depth_normal_micro_deg": 8.63,
+        "dp_marigold_self_deg": 15.45,
+        "unit_err_mean": 0.0563,
+        "raw_aspect_ratio_warp": 0.9974,
+        "raw_median_pixel_disp": 11.36,
+        "eval_8k": {
+          "depth_spearman_8k": 0.9316,
+          "depth_absrel_8k": 0.4607,
+          "normal_mean_deg_8k": 22.34,
+          "unit_err_8k": 0.0484,
+          "delta_spearman": -0.0001,
+          "delta_normal_deg": 0.42
+        }
+      }
+    },
+    {
+      "id": "229",
+      "title": "Glass Staircase (Down)",
+      "title_zh": "玻璃幕墙楼梯(俯视)",
+      "category": "indoor",
+      "has_8k": false,
+      "panel_w": 837,
+      "panel_h": 1128,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 54.0,
+      "median_depth_m": 3.03,
+      "depth_ranges": {
+        "nb3": [
+          0.8412,
+          6.0963
+        ],
+        "moge2": [
+          0.6757,
+          18.4745
+        ],
+        "depthpro": [
+          0.5506,
+          14.8071
+        ],
+        "da3": [
+          0.5005,
+          7.7232
+        ]
+      },
+      "shifts": {
+        "depth": [
+          0,
+          -1
+        ],
+        "normal": [
+          -1,
+          3
+        ],
+        "seg": [
+          0,
+          -1
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.9919,
+        "depth_spearman_raw": 0.9917,
+        "depth_absrel": 0.2312,
+        "depth_absrel_gamma": 0.157,
+        "depth_delta1_gamma": 0.8028,
+        "depth_absrel_raw": 0.2312,
+        "depth_delta1": 0.7235,
+        "depth_delta2": 0.8739,
+        "depth_silog": 27.75,
+        "sota_moge_dp_spearman": 0.9946,
+        "sota_moge_dp_absrel": 0.0743,
+        "sota_moge_da3_spearman": 0.998,
+        "sota_moge_da3_absrel": 0.1925,
+        "edge_f1_nb3": 0.5763,
+        "edge_f1_moge2": 0.3428,
+        "edge_f1_depthpro": 0.3202,
+        "edge_f1_da3": 0.2948,
+        "curve_r2_disp": 0.7105,
+        "curve_r2_depth": 0.8753,
+        "curve_r2_log": 0.9617,
+        "curve_r2_gamma": 0.8978,
+        "best_gamma": 4.5,
+        "normal_mean_deg": 38.62,
+        "normal_mean_deg_raw": 39.07,
+        "normal_median_deg": 17.77,
+        "normal_acc1125": 0.4277,
+        "normal_acc225": 0.5323,
+        "normal_acc30": 0.5848,
+        "normal_so3_mean_deg": 34.48,
+        "normal_so3_rot_deg": 30.03,
+        "sota_moge_marigold_deg": 13.55,
+        "sota_moge_dsine_deg": 16.25,
+        "sota_marigold_dsine_deg": 18.52,
+        "nb_depth_normal_self_deg": 44.65,
+        "nb_depth_normal_self_so3_deg": 45.12,
+        "nb_depth_normal_micro_deg": 63.73,
+        "moge2_depth_normal_self_deg": 19.77,
+        "moge2_depth_normal_micro_deg": 16.98,
+        "dp_marigold_self_deg": 22.02,
+        "unit_err_mean": 0.0928,
+        "raw_aspect_ratio_warp": 1.002,
+        "raw_median_pixel_disp": 15.0,
+        "eval_8k": null
+      }
+    },
+    {
+      "id": "230",
+      "title": "Glass Staircase (Up)",
+      "title_zh": "玻璃幕墙楼梯(仰视)",
+      "category": "indoor",
+      "has_8k": true,
+      "panel_w": 837,
+      "panel_h": 1129,
+      "raw_aspect": 0.75,
+      "fov_x_deg": 56.49,
+      "median_depth_m": 2.96,
+      "depth_ranges": {
+        "nb3": [
+          1.2288,
+          4.8432
+        ],
+        "moge2": [
+          1.0624,
+          19.3413
+        ],
+        "depthpro": [
+          1.052,
+          19.7527
+        ],
+        "da3": [
+          0.8765,
+          7.7974
+        ]
+      },
+      "shifts": {
+        "depth": [
+          -1,
+          2
+        ],
+        "normal": [
+          0,
+          0
+        ],
+        "seg": [
+          1,
+          2
+        ]
+      },
+      "metrics": {
+        "depth_spearman": 0.835,
+        "depth_spearman_raw": 0.838,
+        "depth_absrel": 0.2615,
+        "depth_absrel_gamma": 0.1869,
+        "depth_delta1_gamma": 0.7059,
+        "depth_absrel_raw": 0.2604,
+        "depth_delta1": 0.4857,
+        "depth_delta2": 0.8074,
+        "depth_silog": 30.45,
+        "sota_moge_dp_spearman": 0.9963,
+        "sota_moge_dp_absrel": 0.0345,
+        "sota_moge_da3_spearman": 0.9972,
+        "sota_moge_da3_absrel": 0.1236,
+        "edge_f1_nb3": 0.564,
+        "edge_f1_moge2": 0.4817,
+        "edge_f1_depthpro": 0.463,
+        "edge_f1_da3": 0.404,
+        "curve_r2_disp": 0.6007,
+        "curve_r2_depth": 0.4941,
+        "curve_r2_log": 0.6412,
+        "curve_r2_gamma": 0.7558,
+        "best_gamma": 4.5,
+        "normal_mean_deg": 18.6,
+        "normal_mean_deg_raw": 18.6,
+        "normal_median_deg": 10.04,
+        "normal_acc1125": 0.5363,
+        "normal_acc225": 0.7326,
+        "normal_acc30": 0.8352,
+        "normal_so3_mean_deg": 19.35,
+        "normal_so3_rot_deg": 4.9,
+        "sota_moge_marigold_deg": 11.62,
+        "sota_moge_dsine_deg": 23.96,
+        "sota_marigold_dsine_deg": 25.22,
+        "nb_depth_normal_self_deg": 37.95,
+        "nb_depth_normal_self_so3_deg": 38.41,
+        "nb_depth_normal_micro_deg": 53.51,
+        "moge2_depth_normal_self_deg": 19.45,
+        "moge2_depth_normal_micro_deg": 14.54,
+        "dp_marigold_self_deg": 25.18,
+        "unit_err_mean": 0.0508,
+        "raw_aspect_ratio_warp": 0.9968,
+        "raw_median_pixel_disp": 2.12,
+        "eval_8k": {
+          "depth_spearman_8k": 0.8351,
+          "depth_absrel_8k": 0.2616,
+          "normal_mean_deg_8k": 19.3,
+          "unit_err_8k": 0.0377,
+          "delta_spearman": 0.0001,
+          "delta_normal_deg": 0.71
+        }
+      }
+    }
+  ]
+}
